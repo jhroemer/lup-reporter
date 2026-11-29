@@ -37,7 +37,7 @@ export function ScreenshotImage({ src, alt }: { src: string; alt: string }) {
     setLoupeSize((current) => stepThrough(LOUPE_SIZES, current, step));
   }
 
-  function imagePixelAtPointer() {
+  function imagePixelAtPointer(margin = 0) {
     const image = imageRef.current;
     const point = pointer.current;
     if (!image || !point) return undefined;
@@ -48,7 +48,8 @@ export function ScreenshotImage({ src, alt }: { src: string; alt: string }) {
     const top = rect.top + (rect.height - image.naturalHeight * scale) / 2;
     const x = Math.floor((point.x - left) / scale);
     const y = Math.floor((point.y - top) / scale);
-    if (x < 0 || y < 0 || x >= image.naturalWidth || y >= image.naturalHeight) return undefined;
+    if (x < -margin || y < -margin) return undefined;
+    if (x >= image.naturalWidth + margin || y >= image.naturalHeight + margin) return undefined;
     return { x, y };
   }
 
@@ -57,9 +58,9 @@ export function ScreenshotImage({ src, alt }: { src: string; alt: string }) {
     if (!image) return;
     const loupe = loupeRef.current;
     const point = pointer.current;
-    const pixel = imagePixelAtPointer();
-    image.style.cursor = pixel ? (loupe ? "none" : "zoom-in") : "";
+    image.style.cursor = imagePixelAtPointer() ? (loupe ? "none" : "zoom-in") : "";
     if (!loupe) return;
+    const pixel = imagePixelAtPointer(loupeSize / 2 / zoom);
     loupe.hidden = !pixel;
     if (!point || !pixel) return;
     loupe.style.setProperty("--pointer-x", `${Math.round(point.x)}px`);
