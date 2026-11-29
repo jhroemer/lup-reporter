@@ -4,30 +4,37 @@ import styles from "./ScreenshotImage.module.css";
 const ZOOMS = [2, 4, 8, 16];
 const INITIAL_ZOOM = 4;
 const GRID_MIN_ZOOM = 8;
-const LOUPE_SIZE = { min: 120, initial: 200, max: 400, keyStep: 40 };
+const LOUPE_SIZES = [120, 160, 200, 240, 280, 320, 360, 400];
+const INITIAL_LOUPE_SIZE = 200;
+const SCROLL_PER_STEP = 50;
+
+function stepThrough(values: number[], current: number, step: number) {
+  return values[values.indexOf(current) + step] ?? current;
+}
 
 export function ScreenshotImage({ src, alt }: { src: string; alt: string }) {
   const [loupeActive, setLoupeActive] = useState(false);
   const [zoom, setZoom] = useState(INITIAL_ZOOM);
-  const [loupeSize, setLoupeSize] = useState(LOUPE_SIZE.initial);
+  const [loupeSize, setLoupeSize] = useState(INITIAL_LOUPE_SIZE);
   const imageRef = useRef<HTMLImageElement>(null);
   const loupeRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
+  const scrolled = useRef(0);
 
   function toggleLoupe() {
     setLoupeActive((active) => !active);
   }
 
   function stepZoom(step: number) {
-    setZoom((current) => ZOOMS[ZOOMS.indexOf(current) + step] ?? current);
+    setZoom((current) => stepThrough(ZOOMS, current, step));
   }
 
   function cycleZoom() {
     setZoom((current) => ZOOMS[(ZOOMS.indexOf(current) + 1) % ZOOMS.length] ?? current);
   }
 
-  function resizeLoupe(delta: number) {
-    setLoupeSize((current) => Math.min(LOUPE_SIZE.max, Math.max(LOUPE_SIZE.min, current + delta)));
+  function stepLoupeSize(step: number) {
+    setLoupeSize((current) => stepThrough(LOUPE_SIZES, current, step));
   }
 
   function imagePixelAtPointer() {
@@ -70,8 +77,8 @@ export function ScreenshotImage({ src, alt }: { src: string; alt: string }) {
       "+": () => stepZoom(1),
       "=": () => stepZoom(1), // "+" without Shift on US keyboards
       "-": () => stepZoom(-1),
-      ".": () => resizeLoupe(LOUPE_SIZE.keyStep),
-      ",": () => resizeLoupe(-LOUPE_SIZE.keyStep),
+      ".": () => stepLoupeSize(1),
+      ",": () => stepLoupeSize(-1),
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -84,8 +91,7 @@ export function ScreenshotImage({ src, alt }: { src: string; alt: string }) {
   return (
     <div
       class={styles.image}
-      // An even size keeps the loupe centre on a whole pixel.
-      style={`--zoom: ${zoom}; --loupe-size: ${Math.round(loupeSize / 2) * 2}px`}
+      style={`--zoom: ${zoom}; --loupe-size: ${loupeSize}px`}
       onClick={() => {
         if (imagePixelAtPointer()) toggleLoupe();
       }}
@@ -100,7 +106,12 @@ export function ScreenshotImage({ src, alt }: { src: string; alt: string }) {
       onWheel={(event) => {
         if (!loupeActive || !imagePixelAtPointer()) return;
         event.preventDefault();
-        resizeLoupe(-event.deltaY);
+        scrolled.current -= event.deltaY;
+        if (Math.abs(scrolled.current) < SCROLL_PER_STEP) return;
+        const step = Math.sign(scrolled.current);
+        scrolled.current = 0;
+        if (event.ctrlKey || event.metaKey) stepZoom(step);
+        else stepLoupeSize(step);
       }}
     >
       <img ref={imageRef} alt={alt} src={src} />
