@@ -1,34 +1,20 @@
 .app {
+  --header-height: 3.5rem;
+
   display: grid;
-  grid-template-columns: 17rem minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template: minmax(0, 1fr) / 17rem minmax(0, 1fr);
   height: 100vh;
 }
 
-.topbar {
-  grid-column: 1 / -1;
-  padding: 0.5625rem 1rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-subtle);
-  display: flex;
-
-  a {
-    opacity: 0.8;
-    transition: opacity 200ms;
-
-    &:hover,
-    &:focus-visible {
-      opacity: 1;
-    }
-  }
-
-  img {
-    display: block;
-    height: 1.5rem;
-  }
-}
-
 .main {
-  padding: 1rem;
-  overflow: auto;
+  display: grid;
+  grid-template: var(--header-height) minmax(0, 1fr) / minmax(0, 1fr);
+
+  > header {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0.75rem 0 1.25rem;
+  }
 }

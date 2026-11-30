@@ -16,14 +16,16 @@
   --fg: var(--gray12);
   --fg-muted: var(--gray11);
   --fg-disabled: var(--gray10);
-  --bg-subtle: var(--gray2);
   --bg-inset: var(--gray3);
   --bg-raised: light-dark(#ffffff, var(--gray5));
   --bg-hover: var(--gray3);
   --bg-selected: var(--gray4);
   --border: var(--gray5);
+  --border-subtle: var(--gray3);
   --border-hover: var(--gray7);
   --accent: light-dark(#5b5bd6, #9e9eff);
+  --image-shadow:
+    0 0 0 1px rgb(128 128 128 / 0.14), 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 30px rgb(0 0 0 / 0.07);
 }
 
 body {
@@ -50,7 +52,8 @@ button {
 
 h1 {
   margin: 0;
-  font-size: 1rem;
+  font-size: inherit;
+  font-weight: 600;
 }
 
 :focus-visible {
