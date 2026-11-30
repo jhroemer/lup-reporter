@@ -1,5 +1,8 @@
 <p align="center">
-  <img width="120" src="./src/ui/assets/logo.svg" alt="lup logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/logo-dark.svg">
+    <img width="120" src="./.github/logo-light.svg" alt="lup logo">
+  </picture>
 </p>
 
 # lup-reporter
