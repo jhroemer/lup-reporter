@@ -1,8 +1,8 @@
 .badge {
-  padding: 0 0.5rem;
-  border: 1px solid var(--border);
+  padding: 0 0.4375rem;
   border-radius: 999px;
-  color: var(--fg);
+  background: var(--bg-inset);
+  color: var(--fg-muted);
   font-size: 0.75rem;
   font-weight: 500;
 }

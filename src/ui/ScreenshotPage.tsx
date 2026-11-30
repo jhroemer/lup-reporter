@@ -1,5 +1,7 @@
+import { Fragment } from "preact";
 import { useEffect } from "preact/hooks";
 import type { Base64Png, ScreenshotComparison } from "../types.ts";
+import { LoupeControls, useLoupe } from "./Loupe.tsx";
 import { NewBadge } from "./NewBadge.tsx";
 import type { Screenshot } from "./screenshot.ts";
 import { ScreenshotImage } from "./ScreenshotImage.tsx";
@@ -50,9 +52,7 @@ export function ScreenshotPage({
     `${test.relativeFile}:${test.line}`,
     ...test.describeTitles,
     test.title,
-  ]
-    .filter(Boolean)
-    .join(" › ");
+  ].filter(Boolean);
 
   const images = comparisonImages(comparison);
 
@@ -68,15 +68,40 @@ export function ScreenshotPage({
     return () => removeEventListener("keydown", onKeyDown);
   });
 
+  const loupe = useLoupe();
+
+  const title = (
+    <div class={styles.title}>
+      <div class={styles.path}>
+        {path.map((segment, position) => (
+          <Fragment key={position}>
+            {segment}
+            <span aria-hidden="true">/</span>
+          </Fragment>
+        ))}
+      </div>
+      <h1>{comparison.name}</h1>
+      {comparison.kind === "missing" && (
+        <button
+          type="button"
+          popovertarget={NO_BASELINE_TOOLTIP_ID}
+          aria-describedby={NO_BASELINE_TOOLTIP_ID}
+        >
+          <NewBadge />
+        </button>
+      )}
+      {comparison.kind === "unstable" && <span>unstable</span>}
+    </div>
+  );
+
   if (comparison.kind === "unrecognized") {
     return (
-      <div class={styles.page}>
-        <h1>{comparison.name}</h1>
-        <p class={styles.details}>
-          <code>{path}</code>
+      <>
+        <header>{title}</header>
+        <p class={styles.unrecognized}>
+          Unrecognized attachments: {comparison.attachmentNames.join(", ")}
         </p>
-        <p>Unrecognized attachments: {comparison.attachmentNames.join(", ")}</p>
-      </div>
+      </>
     );
   }
 
@@ -85,43 +110,35 @@ export function ScreenshotPage({
   const currentPng = requestedImage?.png ?? comparison.actual;
 
   return (
-    <div class={styles.page}>
+    <>
       <header>
-        <div class={styles.title}>
-          <h1>{comparison.name}</h1>
-          {comparison.kind === "missing" && (
-            <button
-              type="button"
-              popovertarget={NO_BASELINE_TOOLTIP_ID}
-              aria-describedby={NO_BASELINE_TOOLTIP_ID}
-            >
-              <NewBadge />
-            </button>
-          )}
-        </div>
-        <div class={styles.modes}>
-          {images.map((image, position) =>
-            image.png ? (
-              <a
-                key={image.mode}
-                href={screenshotUrl(index, image.mode)}
-                aria-current={image.mode === currentMode ? "true" : undefined}
-                aria-keyshortcuts={String(position + 1)}
-              >
-                {image.mode} <kbd>{position + 1}</kbd>
-              </a>
-            ) : (
-              <button
-                key={image.mode}
-                type="button"
-                aria-disabled="true"
-                popovertarget={NO_BASELINE_TOOLTIP_ID}
-                aria-describedby={NO_BASELINE_TOOLTIP_ID}
-              >
-                {image.mode} <kbd>{position + 1}</kbd>
-              </button>
-            ),
-          )}
+        {title}
+        <div class={styles.controls}>
+          <LoupeControls loupe={loupe} />
+          <div class={styles.modes}>
+            {images.map((image, position) =>
+              image.png ? (
+                <a
+                  key={image.mode}
+                  href={screenshotUrl(index, image.mode)}
+                  aria-current={image.mode === currentMode ? "true" : undefined}
+                  aria-keyshortcuts={String(position + 1)}
+                >
+                  {image.mode} <kbd>{position + 1}</kbd>
+                </a>
+              ) : (
+                <button
+                  key={image.mode}
+                  type="button"
+                  aria-disabled="true"
+                  popovertarget={NO_BASELINE_TOOLTIP_ID}
+                  aria-describedby={NO_BASELINE_TOOLTIP_ID}
+                >
+                  {image.mode} <kbd>{position + 1}</kbd>
+                </button>
+              ),
+            )}
+          </div>
         </div>
         {images.some((image) => !image.png) && (
           <div id={NO_BASELINE_TOOLTIP_ID} class={styles.tooltip} popover="hint" role="tooltip">
@@ -129,14 +146,11 @@ export function ScreenshotPage({
           </div>
         )}
       </header>
-      <p class={styles.details}>
-        <code>{path}</code>
-        {comparison.kind === "unstable" && <span>unstable</span>}
-      </p>
       <ScreenshotImage
         alt={`${comparison.name} ${currentMode}`}
         src={`data:image/png;base64,${currentPng}`}
+        loupe={loupe}
       />
-    </div>
+    </>
   );
 }

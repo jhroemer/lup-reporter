@@ -1,24 +1,21 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.card {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-subtle);
-  overflow: hidden;
-
-  &:hover {
-    border-color: var(--border-hover);
-  }
+  gap: 1.5rem 1rem;
+  align-content: start;
+  padding: 0.5rem 1.25rem 1.5rem;
+  overflow: auto;
 }
 
 .thumbnail {
   aspect-ratio: 16 / 10;
-  border-bottom: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--image-shadow);
+  overflow: hidden;
+
+  .card:hover > & {
+    outline: 1px solid var(--border-hover);
+  }
 
   img {
     display: block;
@@ -30,7 +27,7 @@
 }
 
 .name {
-  padding: 0.5rem 0.75rem 0;
+  padding: 0.5rem 0.125rem 0;
   font-weight: 500;
 }
 
@@ -38,6 +35,6 @@
   display: flex;
   gap: 1rem;
   justify-content: space-between;
-  padding: 0 0.75rem 0.5rem;
+  padding: 0 0.125rem;
   color: var(--fg-muted);
 }

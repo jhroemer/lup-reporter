@@ -1,4 +1,5 @@
 import { useEffect } from "preact/hooks";
+import logo from "./assets/logo.svg";
 import type { Screenshot } from "./screenshot.ts";
 import { type Mode, screenshotUrl } from "./screenshotUrl.ts";
 import styles from "./Sidebar.module.css";
@@ -31,6 +32,9 @@ export function Sidebar({
 
   return (
     <nav class={styles.sidebar}>
+      <a class={styles.logo} href="#/">
+        <img src={logo} alt="lup, all screenshots" />
+      </a>
       <ul>
         <li>
           <a class={styles.overview} href="#/" aria-current={selected ? undefined : "page"}>

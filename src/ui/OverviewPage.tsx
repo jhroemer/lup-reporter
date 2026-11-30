@@ -21,7 +21,9 @@ function KindLabel({ kind }: { kind: ScreenshotComparison["kind"] }) {
 export function OverviewPage({ screenshots, mode }: { screenshots: Screenshot[]; mode: Mode }) {
   return (
     <>
-      <h1>All screenshots</h1>
+      <header>
+        <h1>All screenshots</h1>
+      </header>
       <div class={styles.cards}>
         {screenshots.map(({ index, test, comparison }) => (
           <a key={index} class={styles.card} href={screenshotUrl(index, mode)}>
