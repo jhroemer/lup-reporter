@@ -21,6 +21,12 @@ export function useLoupe() {
     setActive((current) => !current);
   }
 
+  function close() {
+    const escapeClosesPopover = document.querySelector(":popover-open") !== null;
+    if (escapeClosesPopover) return;
+    setActive(false);
+  }
+
   function stepZoom(step: number) {
     setZoom((current) => stepThrough(ZOOMS, current, step));
   }
@@ -36,6 +42,7 @@ export function useLoupe() {
   useEffect(() => {
     const keys: Record<string, () => void> = {
       l: toggle,
+      escape: close,
       "+": () => stepZoom(1),
       "=": () => stepZoom(1), // "+" without Shift on US keyboards
       "-": () => stepZoom(-1),
@@ -60,7 +67,7 @@ export function LoupeControls({ loupe }: { loupe: Loupe }) {
         type="button"
         aria-label="Loupe"
         aria-pressed={loupe.active}
-        aria-keyshortcuts="L"
+        aria-keyshortcuts={loupe.active ? "L Escape" : "L"}
         onClick={loupe.toggle}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
