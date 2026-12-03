@@ -4,7 +4,6 @@ import type {
   Reporter,
   Suite,
   TestCase,
-  TestError,
   TestResult,
 } from "@playwright/test/reporter";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -118,8 +117,8 @@ class ScreenshotReporter implements Reporter {
     });
   }
 
-  onError(error: TestError) {
-    console.error(error.message ?? error.value);
+  printsToStdio() {
+    return false;
   }
 
   onEnd(result: FullResult) {
