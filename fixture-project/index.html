@@ -1,6 +1,49 @@
 <!doctype html>
-<html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shapes</title>
+    <style>
+      body {
+        margin: 40px;
+        font-family: sans-serif;
+      }
+      nav {
+        display: flex;
+        gap: 16px;
+      }
+      section {
+        display: none;
+      }
+      section:target {
+        display: block;
+      }
+    </style>
+  </head>
   <body>
-    hello world
+    <h1>Shapes</h1>
+    <nav>
+      <a href="#circle">Circle</a>
+      <a href="#square">Square</a>
+      <a href="#triangle">Triangle</a>
+    </nav>
+    <section id="circle">
+      <h2>Circle</h2>
+      <svg viewBox="0 0 100 100" width="300">
+        <circle cx="50" cy="50" r="50" fill="#0d9488" />
+      </svg>
+    </section>
+    <section id="square">
+      <h2>Square</h2>
+      <svg viewBox="0 0 100 100" width="300">
+        <rect width="100" height="100" fill="#be185d" />
+      </svg>
+    </section>
+    <section id="triangle">
+      <h2>Triangle</h2>
+      <svg viewBox="0 0 100 100" width="300">
+        <polygon points="0,100 50,0 100,100" fill="#15803d" />
+      </svg>
+    </section>
   </body>
 </html>
