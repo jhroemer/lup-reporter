@@ -3,22 +3,24 @@ import { expect, test } from "@playwright/test";
 const isBaselineRun = process.env.FIXTURE_RUN === "baseline";
 const htmlUrl = new URL("../index.html", import.meta.url).href;
 
-test("mismatch", async ({ page }) => {
-  await page.goto(htmlUrl);
-  // Change the page, to force a diff against the baseline
+// Covers the mismatch case
+test("circle", async ({ page }) => {
+  await page.goto(`${htmlUrl}#circle`);
+  // Change the circle, to force a diff against the baseline
   if (!isBaselineRun) {
-    await page.locator("body").evaluate((body) => (body.textContent = "hello changed world"));
+    await page.locator("circle").evaluate((circle) => circle.setAttribute("fill", "#c2410c"));
   }
-  await expect(page).toHaveScreenshot("mismatch.png");
+  await expect(page).toHaveScreenshot("circle.png");
 
   // take screenshots in both light and dark mode
   // one screenshot per feature
 });
 
-test("new", async ({ page }) => {
+// Covers the new case
+test("square", async ({ page }) => {
   test.skip(isBaselineRun, "Gets no baseline, so the compare run reports it as new");
-  await page.goto(htmlUrl);
-  await expect(page).toHaveScreenshot("new.png");
+  await page.goto(`${htmlUrl}#square`);
+  await expect(page).toHaveScreenshot("square.png");
 });
 
 // TODO:
