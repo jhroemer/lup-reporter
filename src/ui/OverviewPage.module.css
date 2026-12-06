@@ -38,3 +38,9 @@
   padding: 0 0.125rem;
   color: var(--fg-muted);
 }
+
+.empty {
+  place-self: center;
+  margin: 0 0 20vh;
+  color: var(--fg-muted);
+}
