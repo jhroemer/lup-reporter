@@ -5,6 +5,7 @@ import type {
   Suite,
   TestCase,
   TestResult,
+  TestStep,
 } from "@playwright/test/reporter";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -75,6 +76,16 @@ function toScreenshotComparison(
   return { kind: "unrecognized", name, attachmentNames };
 }
 
+function countScreenshotAssertions(steps: TestStep[]): number {
+  return steps.reduce(
+    (count, step) =>
+      count +
+      (step.category === "expect" && step.title.includes("toHaveScreenshot") ? 1 : 0) +
+      countScreenshotAssertions(step.steps),
+    0,
+  );
+}
+
 function renderHtml(report: Report): string {
   const uiHtml = readFileSync(UI_HTML_PATH, "utf8");
   const bodyEnd = uiHtml.lastIndexOf("</body>");
@@ -113,6 +124,7 @@ class ScreenshotReporter implements Reporter {
     this.tests.get(test.id)?.attempts.push({
       retry: result.retry,
       status: result.status,
+      screenshotAssertionCount: countScreenshotAssertions(result.steps),
       comparisons: parseScreenshotComparisons(result.attachments),
     });
   }

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "preact/hooks";
+import type { Report } from "../types.ts";
 import styles from "./App.module.css";
 import { OverviewPage } from "./OverviewPage.tsx";
-import type { Screenshot } from "./screenshot.ts";
+import { getReportScreenshotAssertionCount, getReportScreenshots } from "./screenshot.ts";
 import { ScreenshotPage } from "./ScreenshotPage.tsx";
 import { parseScreenshotUrl } from "./screenshotUrl.ts";
 import { Sidebar } from "./Sidebar.tsx";
 
-export function App({ screenshots }: { screenshots: Screenshot[] }) {
+export function App({ report }: { report: Report }) {
+  const screenshots = getReportScreenshots(report);
   const [hash, setHash] = useState(location.hash);
 
   useEffect(() => {
@@ -25,7 +27,11 @@ export function App({ screenshots }: { screenshots: Screenshot[] }) {
         {selected ? (
           <ScreenshotPage screenshot={selected} mode={mode} />
         ) : (
-          <OverviewPage screenshots={screenshots} mode={mode} />
+          <OverviewPage
+            screenshots={screenshots}
+            comparedCount={getReportScreenshotAssertionCount(report)}
+            mode={mode}
+          />
         )}
       </main>
     </div>

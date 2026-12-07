@@ -44,3 +44,26 @@
   margin: 0 0 20vh;
   color: var(--fg-muted);
 }
+
+.heading {
+  display: flex;
+  gap: 2rem;
+  align-items: baseline;
+}
+
+.stats {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+
+  b {
+    color: var(--fg);
+    font-weight: 400;
+  }
+
+  span:first-child {
+    font-size: 0.875rem;
+  }
+}
