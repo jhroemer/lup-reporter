@@ -32,6 +32,7 @@ export type ScreenshotComparison =
 export type Attempt = {
   retry: number;
   status: TestResult["status"];
+  screenshotAssertionCount: number;
   comparisons: ScreenshotComparison[];
 };
 

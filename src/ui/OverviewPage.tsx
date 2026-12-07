@@ -18,11 +18,35 @@ function KindLabel({ kind }: { kind: ScreenshotComparison["kind"] }) {
   }
 }
 
-export function OverviewPage({ screenshots, mode }: { screenshots: Screenshot[]; mode: Mode }) {
+export function OverviewPage({
+  screenshots,
+  comparedCount,
+  mode,
+}: {
+  screenshots: Screenshot[];
+  comparedCount: number;
+  mode: Mode;
+}) {
+  const newCount = screenshots.filter(({ comparison }) => comparison.kind === "missing").length;
+  const changedCount = screenshots.length - newCount;
+
   return (
     <>
       <header>
-        <h1>All screenshots</h1>
+        <div class={styles.heading}>
+          <h1>All screenshots</h1>
+          <div class={styles.stats}>
+            <span>
+              <b>{comparedCount}</b> compared
+            </span>
+            <span>
+              <b>{changedCount}</b> changed
+            </span>
+            <span>
+              <b>{newCount}</b> new
+            </span>
+          </div>
+        </div>
       </header>
       {screenshots.length === 0 ? (
         <p class={styles.empty}>All screenshot tests pass</p>
