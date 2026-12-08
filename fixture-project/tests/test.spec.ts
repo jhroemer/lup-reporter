@@ -23,5 +23,8 @@ test("square", async ({ page }) => {
   await expect(page).toHaveScreenshot("square.png");
 });
 
-// TODO:
-// 1. cover a snapshot that is not failing
+// Covers the unchanged case
+test("triangle", async ({ page }) => {
+  await page.goto(`${htmlUrl}#triangle`);
+  await expect(page).toHaveScreenshot("triangle.png");
+});
