@@ -3,7 +3,7 @@
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   gap: 1.5rem 1rem;
   align-content: start;
-  padding: 0.5rem 1.25rem 1.5rem;
+  padding: 1.5rem 1.25rem;
   overflow: auto;
 }
 
