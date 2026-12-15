@@ -26,6 +26,10 @@
       background: var(--bg-raised);
     }
 
+    &.zoom {
+      min-width: 2.625rem;
+    }
+
     &:hover > .shortcuts,
     &:focus-visible > .shortcuts {
       opacity: 1;
