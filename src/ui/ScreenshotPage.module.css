@@ -34,13 +34,6 @@
   }
 }
 
-.controls {
-  display: flex;
-  flex: none;
-  gap: 0.5rem;
-  align-items: center;
-}
-
 .tooltip {
   inset: auto;
   margin: 6px 0;
@@ -59,9 +52,8 @@
 .modes {
   position: relative;
   display: flex;
-  padding: 2px;
-  border-radius: 10px;
-  background: var(--bg-inset);
+  padding-right: 0.5rem;
+  border-right: 1px solid var(--border);
 
   &::before {
     position: absolute;

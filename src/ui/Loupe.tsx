@@ -82,6 +82,7 @@ export function LoupeControls({ loupe }: { loupe: Loupe }) {
       </button>
       <button
         type="button"
+        class={styles.zoom}
         aria-label={`Loupe zoom ${loupe.zoom}×`}
         aria-keyshortcuts="Plus -"
         onClick={loupe.cycleZoom}

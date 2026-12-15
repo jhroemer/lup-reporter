@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import type { Loupe } from "./Loupe.tsx";
 import styles from "./ScreenshotImage.module.css";
@@ -5,7 +6,17 @@ import styles from "./ScreenshotImage.module.css";
 const GRID_MIN_ZOOM = 8;
 const SCROLL_PER_STEP = 50;
 
-export function ScreenshotImage({ src, alt, loupe }: { src: string; alt: string; loupe: Loupe }) {
+export function ScreenshotImage({
+  src,
+  alt,
+  loupe,
+  children,
+}: {
+  src: string;
+  alt: string;
+  loupe: Loupe;
+  children: ComponentChildren;
+}) {
   const imageRef = useRef<HTMLImageElement>(null);
   const lensRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ x: number; y: number } | undefined>(undefined);
@@ -45,7 +56,6 @@ export function ScreenshotImage({ src, alt, loupe }: { src: string; alt: string;
     <div
       class={styles.image}
       style={`--zoom: ${loupe.zoom}; --loupe-size: ${loupe.size}px`}
-      onScroll={updateLens}
       onPointerMove={(event) => {
         pointer.current = { x: event.clientX, y: event.clientY };
         updateLens();
@@ -55,27 +65,30 @@ export function ScreenshotImage({ src, alt, loupe }: { src: string; alt: string;
         updateLens();
       }}
     >
-      <img
-        ref={imageRef}
-        alt={alt}
-        src={src}
-        data-loupe={loupe.active || undefined}
-        onClick={loupe.toggle}
-        onWheel={(event) => {
-          const step =
-            event.ctrlKey || event.metaKey
-              ? loupe.stepZoom
-              : event.altKey
-                ? loupe.stepSize
-                : undefined;
-          if (!loupe.active || !step) return;
-          event.preventDefault();
-          scrolled.current -= event.deltaY;
-          if (Math.abs(scrolled.current) < SCROLL_PER_STEP) return;
-          step(Math.sign(scrolled.current));
-          scrolled.current = 0;
-        }}
-      />
+      <div class={styles.tab}>{children}</div>
+      <div class={styles.frame} onScroll={updateLens}>
+        <img
+          ref={imageRef}
+          alt={alt}
+          src={src}
+          data-loupe={loupe.active || undefined}
+          onClick={loupe.toggle}
+          onWheel={(event) => {
+            const step =
+              event.ctrlKey || event.metaKey
+                ? loupe.stepZoom
+                : event.altKey
+                  ? loupe.stepSize
+                  : undefined;
+            if (!loupe.active || !step) return;
+            event.preventDefault();
+            scrolled.current -= event.deltaY;
+            if (Math.abs(scrolled.current) < SCROLL_PER_STEP) return;
+            step(Math.sign(scrolled.current));
+            scrolled.current = 0;
+          }}
+        />
+      </div>
       {loupe.active && (
         <div
           ref={lensRef}

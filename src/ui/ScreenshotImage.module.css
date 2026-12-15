@@ -11,20 +11,63 @@
 }
 
 .image {
+  --radius: 12px;
+
+  display: grid;
+  grid-template: auto minmax(0, max-content) / minmax(0, max-content);
+  place-content: start center;
+  min-height: 0;
   padding: 1.5rem 1.25rem;
-  overflow: auto;
   transition: 200ms cubic-bezier(0.32, 0.72, 0, 1);
   transition-property: --zoom, --loupe-size;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: fit-content;
+  margin-bottom: -1px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--bg-inset);
+
+  @supports (corner-shape: scoop) {
+    &::after {
+      position: absolute;
+      bottom: 0;
+      left: 100%;
+      width: var(--radius);
+      height: var(--radius);
+      border: 1px solid var(--border);
+      border-width: 1px 1px 0 0;
+      border-top-right-radius: 100%;
+      background: var(--bg-inset);
+      content: "";
+      corner-top-right-shape: scoop;
+    }
+  }
+}
+
+.frame {
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0 var(--radius) var(--radius);
+  background: var(--bg-inset);
 
   > img {
     display: block;
     max-width: 100%;
-    margin: 0 auto;
-    box-shadow: var(--image-shadow);
+    box-shadow: 0 0 0 1px var(--border);
     cursor: zoom-in;
 
     &[data-loupe] {

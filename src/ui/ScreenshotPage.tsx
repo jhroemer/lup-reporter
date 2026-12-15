@@ -111,46 +111,43 @@ export function ScreenshotPage({
 
   return (
     <>
-      <header>
-        {title}
-        <div class={styles.controls}>
-          <LoupeControls loupe={loupe} />
-          <div class={styles.modes}>
-            {images.map((image, position) =>
-              image.png ? (
-                <a
-                  key={image.mode}
-                  href={screenshotUrl(index, image.mode)}
-                  aria-current={image.mode === currentMode ? "true" : undefined}
-                  aria-keyshortcuts={String(position + 1)}
-                >
-                  {image.mode} <kbd>{position + 1}</kbd>
-                </a>
-              ) : (
-                <button
-                  key={image.mode}
-                  type="button"
-                  aria-disabled="true"
-                  popovertarget={NO_BASELINE_TOOLTIP_ID}
-                  aria-describedby={NO_BASELINE_TOOLTIP_ID}
-                >
-                  {image.mode} <kbd>{position + 1}</kbd>
-                </button>
-              ),
-            )}
-          </div>
+      <header>{title}</header>
+      <ScreenshotImage
+        alt={`${comparison.name} ${currentMode}`}
+        src={`data:image/png;base64,${currentPng}`}
+        loupe={loupe}
+      >
+        <div class={styles.modes}>
+          {images.map((image, position) =>
+            image.png ? (
+              <a
+                key={image.mode}
+                href={screenshotUrl(index, image.mode)}
+                aria-current={image.mode === currentMode ? "true" : undefined}
+                aria-keyshortcuts={String(position + 1)}
+              >
+                {image.mode} <kbd>{position + 1}</kbd>
+              </a>
+            ) : (
+              <button
+                key={image.mode}
+                type="button"
+                aria-disabled="true"
+                popovertarget={NO_BASELINE_TOOLTIP_ID}
+                aria-describedby={NO_BASELINE_TOOLTIP_ID}
+              >
+                {image.mode} <kbd>{position + 1}</kbd>
+              </button>
+            ),
+          )}
         </div>
+        <LoupeControls loupe={loupe} />
         {images.some((image) => !image.png) && (
           <div id={NO_BASELINE_TOOLTIP_ID} class={styles.tooltip} popover="hint" role="tooltip">
             No baseline exists for this screenshot yet.
           </div>
         )}
-      </header>
-      <ScreenshotImage
-        alt={`${comparison.name} ${currentMode}`}
-        src={`data:image/png;base64,${currentPng}`}
-        loupe={loupe}
-      />
+      </ScreenshotImage>
     </>
   );
 }
