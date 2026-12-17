@@ -19,24 +19,24 @@ function readReport() {
 
 test("renders failing screenshots", async ({ page }) => {
   await page.goto(reportUrl);
-  await expect(page).toHaveScreenshot("report.png");
+  await expect(page).toHaveScreenshot("report.webp");
 });
 
 test("renders a single screenshot", async ({ page }) => {
   await page.goto(`${reportUrl}#/0/diff`);
-  await expect(page).toHaveScreenshot("screenshot.png");
+  await expect(page).toHaveScreenshot("screenshot.webp");
 });
 
 test("renders a new screenshot", async ({ page }) => {
   await page.goto(`${reportUrl}#/1/actual`);
-  await expect(page).toHaveScreenshot("new-screenshot.png");
+  await expect(page).toHaveScreenshot("new-screenshot.webp");
 });
 
 test("renders the loupe", async ({ page }) => {
   await page.goto(`${reportUrl}#/0/actual`);
   await page.getByRole("button", { name: "Loupe", exact: true }).click();
   await page.getByRole("img", { name: "circle.webp actual" }).hover({ position: { x: 60, y: 60 } });
-  await expect(page).toHaveScreenshot("loupe.png");
+  await expect(page).toHaveScreenshot("loupe.webp");
 });
 
 test("renders the empty state", async ({ page }, testInfo) => {
@@ -51,5 +51,5 @@ test("renders the empty state", async ({ page }, testInfo) => {
     html.replace(REPORT_JSON, () => JSON.stringify(reportWithAllScreenshotsPassing)),
   );
   await page.goto(pathToFileURL(htmlPath).href);
-  await expect(page).toHaveScreenshot("empty.png");
+  await expect(page).toHaveScreenshot("empty.webp");
 });
