@@ -10,7 +10,7 @@ test("circle", async ({ page }) => {
   if (!isBaselineRun) {
     await page.locator("circle").evaluate((circle) => circle.setAttribute("fill", "#c2410c"));
   }
-  await expect(page).toHaveScreenshot("circle.png");
+  await expect(page).toHaveScreenshot("circle.webp");
 
   // take screenshots in both light and dark mode
   // one screenshot per feature
@@ -26,5 +26,5 @@ test("square", async ({ page }) => {
 // Covers the unchanged case
 test("triangle", async ({ page }) => {
   await page.goto(`${htmlUrl}#triangle`);
-  await expect(page).toHaveScreenshot("triangle.png");
+  await expect(page).toHaveScreenshot("triangle.webp");
 });
