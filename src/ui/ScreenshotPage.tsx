@@ -1,6 +1,6 @@
 import { Fragment } from "preact";
 import { useEffect } from "preact/hooks";
-import type { Base64Png, ScreenshotComparison } from "../types.ts";
+import type { ImageUrl, ScreenshotComparison } from "../types.ts";
 import { LoupeControls, useLoupe } from "./Loupe.tsx";
 import { NewBadge } from "./NewBadge.tsx";
 import type { Screenshot } from "./screenshot.ts";
@@ -12,26 +12,26 @@ const NO_BASELINE_TOOLTIP_ID = "no-baseline";
 
 function comparisonImages(
   comparison: ScreenshotComparison,
-): { mode: Mode; png: Base64Png | undefined }[] {
+): { mode: Mode; url: ImageUrl | undefined }[] {
   switch (comparison.kind) {
     case "mismatch":
       return [
-        { mode: "expected", png: comparison.expected },
-        { mode: "actual", png: comparison.actual },
-        { mode: "diff", png: comparison.diff },
+        { mode: "expected", url: comparison.expected },
+        { mode: "actual", url: comparison.actual },
+        { mode: "diff", url: comparison.diff },
       ];
     case "missing":
       return [
-        { mode: "expected", png: undefined },
-        { mode: "actual", png: comparison.actual },
-        { mode: "diff", png: undefined },
+        { mode: "expected", url: undefined },
+        { mode: "actual", url: comparison.actual },
+        { mode: "diff", url: undefined },
       ];
     case "unstable":
       return [
-        { mode: "expected", png: comparison.expected ?? undefined },
-        { mode: "previous", png: comparison.previous },
-        { mode: "actual", png: comparison.actual },
-        { mode: "diff", png: comparison.diff },
+        { mode: "expected", url: comparison.expected ?? undefined },
+        { mode: "previous", url: comparison.previous },
+        { mode: "actual", url: comparison.actual },
+        { mode: "diff", url: comparison.diff },
       ];
     case "unrecognized":
       return [];
@@ -60,7 +60,7 @@ export function ScreenshotPage({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const image = images[Number(event.key) - 1];
-      if (!image?.png) return;
+      if (!image?.url) return;
       event.preventDefault();
       location.replace(screenshotUrl(index, image.mode));
     };
@@ -106,20 +106,20 @@ export function ScreenshotPage({
   }
 
   const requestedImage = images.find((image) => image.mode === mode);
-  const currentMode = requestedImage?.png ? requestedImage.mode : "actual";
-  const currentPng = requestedImage?.png ?? comparison.actual;
+  const currentMode = requestedImage?.url ? requestedImage.mode : "actual";
+  const currentImageUrl = requestedImage?.url ?? comparison.actual;
 
   return (
     <>
       <header>{title}</header>
       <ScreenshotImage
         alt={`${comparison.name} ${currentMode}`}
-        src={`data:image/png;base64,${currentPng}`}
+        src={currentImageUrl}
         loupe={loupe}
       >
         <div class={styles.modes}>
           {images.map((image, position) =>
-            image.png ? (
+            image.url ? (
               <a
                 key={image.mode}
                 href={screenshotUrl(index, image.mode)}
@@ -142,7 +142,7 @@ export function ScreenshotPage({
           )}
         </div>
         <LoupeControls loupe={loupe} />
-        {images.some((image) => !image.png) && (
+        {images.some((image) => !image.url) && (
           <div id={NO_BASELINE_TOOLTIP_ID} class={styles.tooltip} popover="hint" role="tooltip">
             No baseline exists for this screenshot yet.
           </div>

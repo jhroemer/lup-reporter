@@ -35,7 +35,7 @@ test("renders a new screenshot", async ({ page }) => {
 test("renders the loupe", async ({ page }) => {
   await page.goto(`${reportUrl}#/0/actual`);
   await page.getByRole("button", { name: "Loupe", exact: true }).click();
-  await page.getByRole("img", { name: "circle.png actual" }).hover({ position: { x: 60, y: 60 } });
+  await page.getByRole("img", { name: "circle.webp actual" }).hover({ position: { x: 60, y: 60 } });
   await expect(page).toHaveScreenshot("loupe.png");
 });
 
