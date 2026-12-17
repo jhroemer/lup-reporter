@@ -8,5 +8,25 @@
   <body>
     <div id="app"></div>
     <script type="module" src="./main.tsx"></script>
+    <!-- small (temporary) hack to circumvent this issue https://github.com/orgs/community/discussions/214960#discussioncomment-20440771 -->
+    <script>
+      window.didScriptsEvaluate = true;
+    </script>
+    <img
+      hidden
+      alt=""
+      src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+      onload="
+        if (!window.didScriptsEvaluate) {
+          for (const script of document.querySelectorAll('script[type=module]')) {
+            const copy = document.createElement('script');
+            copy.type = 'module';
+            copy.textContent = script.textContent;
+            script.replaceWith(copy);
+          }
+        }
+        this.remove();
+      "
+    />
   </body>
 </html>
