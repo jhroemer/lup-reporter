@@ -16,15 +16,21 @@ type Attachment = TestResult["attachments"][number];
 type AttachmentGroup = { images: Map<string, ImageUrl>; attachmentNames: string[] };
 
 const COMPARISON_ATTACHMENT_NAME =
-  /^(?<base>.+)-(?<role>expected|actual|diff|previous)(?<extension>\.png)$/;
+  /^(?<base>.+)-(?<role>expected|actual|diff|previous)(?<extension>\.\w+)$/;
 
 const UI_HTML_PATH = resolve(import.meta.dirname, "../ui/index.html");
+
+function isImageContentType(contentType: string): contentType is "image/png" | "image/webp" {
+  return contentType === "image/png" || contentType === "image/webp";
+}
 
 function parseScreenshotComparisons(attachments: Attachment[]): ScreenshotComparison[] {
   const groups = new Map<string, AttachmentGroup>();
   for (const attachment of attachments) {
     const match = COMPARISON_ATTACHMENT_NAME.exec(attachment.name);
-    if (attachment.contentType !== "image/png" || !attachment.path || !match?.groups) continue;
+    if (!isImageContentType(attachment.contentType) || !attachment.path || !match?.groups) {
+      continue;
+    }
     // "login-actual.png" -> base: "login", role: "actual", extension: ".png"
     const { base, role, extension } = match.groups;
     const name = `${base}${extension}`;
