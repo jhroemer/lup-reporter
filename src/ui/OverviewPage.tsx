@@ -55,9 +55,7 @@ export function OverviewPage({
           {screenshots.map(({ index, test, comparison }) => (
             <a key={index} class={styles.card} href={screenshotUrl(index, mode)}>
               <div class={styles.thumbnail}>
-                {comparison.kind !== "unrecognized" && (
-                  <img alt="" src={`data:image/png;base64,${comparison.actual}`} />
-                )}
+                {comparison.kind !== "unrecognized" && <img alt="" src={comparison.actual} />}
               </div>
               <div class={styles.name}>{comparison.name}</div>
               <div class={styles.details}>

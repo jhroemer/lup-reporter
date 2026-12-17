@@ -9,32 +9,16 @@ import type {
 } from "@playwright/test/reporter";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import type { Attempt, Base64Png, Report, ScreenshotComparison } from "../types.ts";
+import type { Attempt, ImageUrl, Report, ScreenshotComparison } from "../types.ts";
 
 type Attachment = TestResult["attachments"][number];
 
-type AttachmentGroup = { paths: Map<string, string>; attachmentNames: string[] };
+type AttachmentGroup = { images: Map<string, ImageUrl>; attachmentNames: string[] };
 
 const COMPARISON_ATTACHMENT_NAME =
   /^(?<base>.+)-(?<role>expected|actual|diff|previous)(?<extension>\.png)$/;
 
-const BASE64_PNG_SIGNATURE = "iVBORw0KGgo";
-
 const UI_HTML_PATH = resolve(import.meta.dirname, "../ui/index.html");
-
-function isBase64Png(value: string): value is Base64Png {
-  return value.startsWith(BASE64_PNG_SIGNATURE);
-}
-
-function encodePng(path: string | undefined): Base64Png | null {
-  if (!path) return null;
-  try {
-    const base64 = readFileSync(path).toString("base64");
-    return isBase64Png(base64) ? base64 : null;
-  } catch {
-    return null;
-  }
-}
 
 function parseScreenshotComparisons(attachments: Attachment[]): ScreenshotComparison[] {
   const groups = new Map<string, AttachmentGroup>();
@@ -45,10 +29,11 @@ function parseScreenshotComparisons(attachments: Attachment[]): ScreenshotCompar
     const { base, role, extension } = match.groups;
     const name = `${base}${extension}`;
     const group = groups.get(name) ?? {
-      paths: new Map<string, string>(),
+      images: new Map<string, ImageUrl>(),
       attachmentNames: new Array<string>(),
     };
-    group.paths.set(role, attachment.path);
+    const base64 = readFileSync(attachment.path).toString("base64");
+    group.images.set(role, `data:${attachment.contentType};base64,${base64}`);
     group.attachmentNames.push(attachment.name);
     groups.set(name, group);
   }
@@ -57,20 +42,20 @@ function parseScreenshotComparisons(attachments: Attachment[]): ScreenshotCompar
 
 function toScreenshotComparison(
   name: string,
-  { paths, attachmentNames }: AttachmentGroup,
+  { images, attachmentNames }: AttachmentGroup,
 ): ScreenshotComparison {
-  const expected = encodePng(paths.get("expected"));
-  const actual = encodePng(paths.get("actual"));
-  const diff = encodePng(paths.get("diff"));
-  const previous = encodePng(paths.get("previous"));
+  const expected = images.get("expected");
+  const actual = images.get("actual");
+  const diff = images.get("diff");
+  const previous = images.get("previous");
   if (previous && actual && diff) {
-    return { kind: "unstable", name, previous, actual, diff, expected };
+    return { kind: "unstable", name, previous, actual, diff, expected: expected ?? null };
   }
   if (expected && actual && diff) {
     return { kind: "mismatch", name, expected, actual, diff };
   }
   // With the default `updateSnapshots: "missing"`, `expected` is attached too, identical to `actual`.
-  if (actual && !paths.has("diff")) {
+  if (actual && !diff) {
     return { kind: "missing", name, actual };
   }
   return { kind: "unrecognized", name, attachmentNames };

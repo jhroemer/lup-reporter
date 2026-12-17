@@ -1,27 +1,27 @@
 import type { FullResult, TestCase, TestResult } from "@playwright/test/reporter";
 
-export type Base64Png = string & { readonly __brand: "Base64Png" };
+export type ImageUrl = `data:image/${string};base64,${string}`;
 
 export type ScreenshotComparison =
   | {
       kind: "mismatch";
       name: string;
-      expected: Base64Png;
-      actual: Base64Png;
-      diff: Base64Png;
+      expected: ImageUrl;
+      actual: ImageUrl;
+      diff: ImageUrl;
     }
   | {
       kind: "missing";
       name: string;
-      actual: Base64Png;
+      actual: ImageUrl;
     }
   | {
       kind: "unstable";
       name: string;
-      previous: Base64Png;
-      actual: Base64Png;
-      diff: Base64Png;
-      expected: Base64Png | null;
+      previous: ImageUrl;
+      actual: ImageUrl;
+      diff: ImageUrl;
+      expected: ImageUrl | null;
     }
   | {
       kind: "unrecognized";
