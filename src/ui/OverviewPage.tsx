@@ -1,8 +1,8 @@
-import type { ScreenshotComparison } from "../types.ts";
+import type { ImageMode, ScreenshotComparison } from "../types.ts";
 import { NewBadge } from "./NewBadge.tsx";
 import styles from "./OverviewPage.module.css";
 import type { Screenshot } from "./screenshot.ts";
-import { type Mode, screenshotUrl } from "./screenshotUrl.ts";
+import { screenshotUrl } from "./screenshotUrl.ts";
 
 function KindLabel({ kind }: { kind: ScreenshotComparison["kind"] }) {
   switch (kind) {
@@ -25,7 +25,7 @@ export function OverviewPage({
 }: {
   screenshots: Screenshot[];
   comparedCount: number;
-  mode: Mode;
+  mode: ImageMode;
 }) {
   const newCount = screenshots.filter(({ comparison }) => comparison.kind === "missing").length;
   const changedCount = screenshots.length - newCount;
