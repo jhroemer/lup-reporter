@@ -1,7 +1,8 @@
 import { useEffect } from "preact/hooks";
 import logo from "./assets/logo.svg";
 import type { Screenshot } from "./screenshot.ts";
-import { type Mode, screenshotUrl } from "./screenshotUrl.ts";
+import type { ImageMode } from "../types.ts";
+import { screenshotUrl } from "./screenshotUrl.ts";
 import styles from "./Sidebar.module.css";
 
 export function Sidebar({
@@ -11,7 +12,7 @@ export function Sidebar({
 }: {
   screenshots: Screenshot[];
   selected: Screenshot | undefined;
-  mode: Mode;
+  mode: ImageMode;
 }) {
   const tests = [...new Set(screenshots.map((screenshot) => screenshot.test))];
 

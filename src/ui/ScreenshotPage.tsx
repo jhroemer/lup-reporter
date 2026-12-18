@@ -1,18 +1,18 @@
 import { Fragment } from "preact";
 import { useEffect } from "preact/hooks";
-import type { ImageUrl, ScreenshotComparison } from "../types.ts";
+import type { ImageMode, ImageUrl, ScreenshotComparison } from "../types.ts";
 import { LoupeControls, useLoupe } from "./Loupe.tsx";
 import { NewBadge } from "./NewBadge.tsx";
 import type { Screenshot } from "./screenshot.ts";
 import { ScreenshotImage } from "./ScreenshotImage.tsx";
 import styles from "./ScreenshotPage.module.css";
-import { type Mode, screenshotUrl } from "./screenshotUrl.ts";
+import { screenshotUrl } from "./screenshotUrl.ts";
 
 const NO_BASELINE_TOOLTIP_ID = "no-baseline";
 
 function comparisonImages(
   comparison: ScreenshotComparison,
-): { mode: Mode; url: ImageUrl | undefined }[] {
+): { mode: ImageMode; url: ImageUrl | undefined }[] {
   switch (comparison.kind) {
     case "mismatch":
       return [
@@ -45,7 +45,7 @@ export function ScreenshotPage({
   mode,
 }: {
   screenshot: Screenshot;
-  mode: Mode;
+  mode: ImageMode;
 }) {
   const path = [
     test.projectName,
