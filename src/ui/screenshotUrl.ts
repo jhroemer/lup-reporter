@@ -1,15 +1,13 @@
-const modes = ["expected", "actual", "diff", "previous"] as const;
+import { type ImageMode, parseImageMode } from "../types.ts";
 
-export type Mode = (typeof modes)[number];
-
-export function screenshotUrl(index: number, mode: Mode) {
+export function screenshotUrl(index: number, mode: ImageMode) {
   return `#/${index}/${mode}`;
 }
 
-export function parseScreenshotUrl(hash: string): { index: number | undefined; mode: Mode } {
-  const [, index, mode] = hash.match(/^#\/(\d+)\/(\w+)$/) ?? [];
+export function parseScreenshotUrl(hash: string): { index: number | undefined; mode: ImageMode } {
+  const [, urlIndex, urlMode] = hash.match(/^#\/(\d+)\/(\w+)$/) ?? [];
   return {
-    index: index === undefined ? undefined : Number(index),
-    mode: modes.find((known) => known === mode) ?? "actual",
+    index: urlIndex === undefined ? undefined : Number(urlIndex),
+    mode: parseImageMode(urlMode) ?? "actual",
   };
 }

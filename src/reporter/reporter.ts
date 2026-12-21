@@ -9,14 +9,23 @@ import type {
 } from "@playwright/test/reporter";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import type { Attempt, ImageUrl, Report, ScreenshotComparison } from "../types.ts";
+import {
+  type Attempt,
+  type ImageMode,
+  type ImageUrl,
+  parseImageMode,
+  type Report,
+  type ScreenshotComparison,
+} from "../types.ts";
 
 type Attachment = TestResult["attachments"][number];
 
-type AttachmentGroup = { images: Map<string, ImageUrl>; attachmentNames: string[] };
+type AttachmentGroup = {
+  images: Partial<Record<ImageMode, ImageUrl>>;
+  attachmentNames: string[];
+};
 
-const COMPARISON_ATTACHMENT_NAME =
-  /^(?<base>.+)-(?<role>expected|actual|diff|previous)(?<extension>\.\w+)$/;
+const COMPARISON_ATTACHMENT_NAME = /^(?<base>.+)-(?<mode>\w+)(?<extension>\.\w+)$/;
 
 const UI_HTML_PATH = resolve(import.meta.dirname, "../ui/index.html");
 
@@ -31,15 +40,14 @@ function parseScreenshotComparisons(attachments: Attachment[]): ScreenshotCompar
     if (!isImageContentType(attachment.contentType) || !attachment.path || !match?.groups) {
       continue;
     }
-    // "login-actual.png" -> base: "login", role: "actual", extension: ".png"
-    const { base, role, extension } = match.groups;
+    // "login-actual.png" -> base: "login", mode: "actual", extension: ".png"
+    const { base, extension } = match.groups;
+    const mode = parseImageMode(match.groups.mode);
+    if (!mode) continue;
     const name = `${base}${extension}`;
-    const group = groups.get(name) ?? {
-      images: new Map<string, ImageUrl>(),
-      attachmentNames: new Array<string>(),
-    };
+    const group: AttachmentGroup = groups.get(name) ?? { images: {}, attachmentNames: [] };
     const base64 = readFileSync(attachment.path).toString("base64");
-    group.images.set(role, `data:${attachment.contentType};base64,${base64}`);
+    group.images[mode] = `data:${attachment.contentType};base64,${base64}`;
     group.attachmentNames.push(attachment.name);
     groups.set(name, group);
   }
@@ -50,10 +58,7 @@ function toScreenshotComparison(
   name: string,
   { images, attachmentNames }: AttachmentGroup,
 ): ScreenshotComparison {
-  const expected = images.get("expected");
-  const actual = images.get("actual");
-  const diff = images.get("diff");
-  const previous = images.get("previous");
+  const { expected, actual, diff, previous } = images;
   if (previous && actual && diff) {
     return { kind: "unstable", name, previous, actual, diff, expected: expected ?? null };
   }
